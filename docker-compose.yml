@@ -1,0 +1,5 @@
+services:
+  fire-calculator:
+    build: .
+    ports:
+      - "8080:80"
