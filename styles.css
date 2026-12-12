@@ -40,7 +40,10 @@ main {
 
 h1 { margin: 0 0 .25rem; font-size: 1.9rem; }
 h2 { font-size: 1.15rem; margin: 2rem 0 .75rem; }
-.lead { margin: 0 0 1.5rem; color: var(--muted); }
+.intro { max-width: 70ch; margin: 0 0 1.5rem; color: var(--muted); }
+.intro p { margin: 0 0 .5rem; }
+.intro p:last-child { margin-bottom: 0; }
+.intro .lead { color: var(--text); }
 
 form {
   display: grid;
