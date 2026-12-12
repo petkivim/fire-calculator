@@ -57,7 +57,7 @@ test('mixed case: total = initial part + monthly part, profit = total - invested
   }
 });
 
-test('withdrawals: fixed monthly amount at 0 % interest stops at first negative year', () => {
+test('withdrawals: fixed monthly amount at 0 % interest stops when the money runs out', () => {
   const { rows, depleted } = simulateWithdrawals({
     startCapital: 30000, annualRate: 0, mode: 'amount', frequency: 'monthly', amount: 1000,
     firstYear: 21,
@@ -66,17 +66,22 @@ test('withdrawals: fixed monthly amount at 0 % interest stops at first negative 
   assert.equal(rows.length, 3);
   assert.deepEqual(rows.map((r) => r.year), [21, 22, 23]);
   rows.forEach((r) => {
-    close(r.annualWithdrawal, 12000);
-    close(r.monthlyWithdrawal, 1000);
-    close(r.endCapital, r.startCapital - 12000);
+    close(r.plannedWithdrawal, 12000);
+    close(r.endCapital, r.startCapital - r.annualWithdrawal);
   });
+  assert.deepEqual(rows.map((r) => r.partial), [false, false, true]);
+  close(rows[0].annualWithdrawal, 12000);
+  close(rows[0].monthlyWithdrawal, 1000);
+  // The last year pays out only the 6000 that is left.
+  close(rows[2].annualWithdrawal, 6000);
+  close(rows[2].monthlyWithdrawal, 500);
   close(rows[0].change, 0);
   close(rows[1].change, -12000);
   close(rows[2].change, -12000);
   close(rows[0].startCapital, 30000);
   close(rows[0].endCapital, 18000);
   close(rows[1].startCapital, 18000);
-  close(rows[2].endCapital, -6000);
+  close(rows[2].endCapital, 0);
 });
 
 test('withdrawals: rate is taken from starting capital at the start of the year', () => {

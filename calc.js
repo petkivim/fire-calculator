@@ -108,6 +108,8 @@ export function roundWithdrawalRows(rows) {
       monthlyWithdrawal: wholeUnits(row.monthlyWithdrawal),
       endCapital: startCapital - annualWithdrawal,
       change: previousStart === undefined ? 0 : startCapital - previousStart,
+      partial: row.partial,
+      plannedWithdrawal: wholeUnits(row.plannedWithdrawal),
     };
     previousStart = startCapital;
     return rounded;
@@ -131,8 +133,10 @@ export function roundWithdrawalRows(rows) {
  * - change is the year's startCapital minus the previous year's startCapital. The first year
  *   starts with the capital when withdrawals start (the saving phase's final total), so its
  *   change is 0.
- * - The simulation stops after the first year whose endCapital is negative (that year is
- *   included), or after maxYears years.
+ * - The simulation stops in the first year whose planned withdrawal is more than the capital
+ *   at the start of that year, or after maxYears years. In that last year only the remaining
+ *   capital is withdrawn (annualWithdrawal is capped, endCapital is 0) and the row is marked
+ *   partial: true; plannedWithdrawal keeps the full amount that was due.
  *
  * @param {object} params
  * @param {number} params.startCapital    Capital when withdrawals start.
@@ -146,7 +150,8 @@ export function roundWithdrawalRows(rows) {
  * @param {number} [params.firstYear]       Number of the first withdrawal year (default 1).
  * @param {number} [params.maxYears]        Maximum number of years simulated (default 100).
  * @returns {{rows: Array<{year: number, startCapital: number, annualWithdrawal: number,
- *   monthlyWithdrawal: number, endCapital: number, change: number}>, depleted: boolean}}
+ *   monthlyWithdrawal: number, endCapital: number, change: number, partial: boolean,
+ *   plannedWithdrawal: number}>, depleted: boolean}}
  */
 export function simulateWithdrawals({
   startCapital,
@@ -170,7 +175,10 @@ export function simulateWithdrawals({
   let yearStart = startCapital;
   let previousStart = startCapital;
   for (let n = 0; n < maxYears; n++) {
-    const annualWithdrawal = firstWithdrawal * inflation ** n;
+    const plannedWithdrawal = firstWithdrawal * inflation ** n;
+    // In the year the money runs out, only what is left can be withdrawn.
+    const partial = plannedWithdrawal > yearStart;
+    const annualWithdrawal = partial ? Math.max(yearStart, 0) : plannedWithdrawal;
     const endCapital = yearStart - annualWithdrawal;
     rows.push({
       year: firstYear + n,
@@ -179,8 +187,10 @@ export function simulateWithdrawals({
       monthlyWithdrawal: annualWithdrawal / 12,
       endCapital,
       change: yearStart - previousStart,
+      partial,
+      plannedWithdrawal,
     });
-    if (endCapital < 0) return { rows, depleted: true };
+    if (partial) return { rows, depleted: true };
     previousStart = yearStart;
     yearStart = endCapital * growth;
   }

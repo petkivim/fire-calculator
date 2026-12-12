@@ -48,7 +48,7 @@ h2 { font-size: 1.15rem; margin: 2rem 0 .75rem; }
 form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  align-items: end;
+  align-items: start;
   gap: 1rem;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -84,7 +84,9 @@ input, select {
   min-width: 0;
 }
 
-input:focus { outline: none; }
+/* The focus ring is drawn on .input-unit; checkboxes and selects keep their own. */
+.input-unit input:focus { outline: none; }
+label.check input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 select {
   border: 1px solid var(--border);
@@ -93,6 +95,7 @@ select {
 }
 
 input[aria-invalid="true"] { color: var(--error); }
+.input-unit:has(input[aria-invalid="true"]) { border-color: var(--error); box-shadow: inset 0 0 0 1px var(--error); }
 
 .unit {
   display: flex;
@@ -164,7 +167,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); 
 .withdraw-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  align-items: end;
+  align-items: start;
   gap: 1rem;
   margin-top: 1rem;
 }
@@ -188,7 +191,7 @@ label.check input {
 
 input:disabled { color: var(--muted); }
 
-tr.negative th, tr.negative td { color: var(--error); font-weight: 600; }
+tr.partial th, tr.partial td { color: var(--error); font-weight: 600; }
 
 footer { margin-top: 2rem; font-size: .85rem; color: var(--muted); }
 footer .source { text-align: center; margin-top: 1.5rem; }
@@ -197,3 +200,32 @@ footer a { color: var(--accent); }
 .optional { font-weight: 400; color: var(--muted); }
 .hint { grid-column: 1 / -1; margin: 0; font-size: .8rem; color: var(--muted); }
 .hint[hidden] { display: none; }
+
+.field-hint { margin: .3rem 0 0; font-size: .8rem; color: var(--muted); }
+
+.headline {
+  margin: 1.5rem 0 0;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  font-size: 1.1rem;
+}
+.headline[hidden] { display: none; }
+.headline strong { font-variant-numeric: tabular-nums; }
+
+/* Results from the last valid inputs stay visible, dimmed, while an input is invalid. */
+.stale { opacity: .45; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

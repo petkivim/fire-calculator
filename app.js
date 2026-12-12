@@ -27,6 +27,22 @@ const resultsEl = document.getElementById('results');
 const tableBody = document.getElementById('table-body');
 const withdrawalsEl = document.getElementById('withdrawals');
 const wTableBody = document.getElementById('w-table-body');
+const headlineEl = document.getElementById('headline');
+const statusEl = document.getElementById('status');
+
+// Screen readers hear one short summary after typing pauses, not every re-rendered table.
+const STATUS_DELAY_MS = 600;
+let statusTimer;
+function announce(text) {
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => {
+    statusEl.textContent = text;
+  }, STATUS_DELAY_MS);
+}
+
+// True once results have been shown; after that an invalid input dims them instead of
+// hiding them, so the page does not jump while a field is being retyped.
+let hasResults = false;
 
 // True once the starting year comes from the user (typed, or restored from the URL or
 // storage). Until then it is not saved, so the default keeps following the current year.
@@ -185,10 +201,14 @@ const TOO_LARGE = 'The result is too large to show. Lower the amounts, the inter
   + 'the evaluation period.';
 
 function showError(message) {
-  errorEl.textContent = message;
+  errorEl.textContent = hasResults ? `Results not updated: ${message}` : message;
   errorEl.hidden = false;
-  resultsEl.hidden = true;
-  withdrawalsEl.hidden = true;
+  for (const el of [headlineEl, resultsEl, withdrawalsEl]) el.classList.add('stale');
+  clearTimeout(statusTimer);
+}
+
+function setStale(stale) {
+  for (const el of [headlineEl, resultsEl, withdrawalsEl]) el.classList.toggle('stale', stale);
 }
 
 function render() {
@@ -205,8 +225,6 @@ function render() {
     showError(errors.join(' '));
     return;
   }
-  errorEl.hidden = true;
-  resultsEl.hidden = false;
 
   persistInputs();
 
@@ -229,6 +247,38 @@ function render() {
   }
   // Round once, so the shown figures add up (total = parts, profit = total − invested).
   const rows = roundSavingsRows(rawRows);
+  const label = (n) => yearLabel(n, values.startyear);
+
+  // Simulate the withdrawals before changing the page, so a too-large result leaves the
+  // previous results in place.
+  const withdraw = fields.withdraw.checked;
+  const firstYear = values.years + 1;
+  let rawWRows = [];
+  let depleted = false;
+  if (withdraw) {
+    ({ rows: rawWRows, depleted } = simulateWithdrawals({
+      startCapital: rawRows[rawRows.length - 1].totalValue,
+      annualRate: values.rate,
+      mode: fields.wmode.value,
+      frequency: fields.wfreq.value,
+      amount: values.wamount,
+      withdrawalRate: values.wrate,
+      inflationAdjust: fields.inflate.checked,
+      inflationRate: values.inflation,
+      firstYear,
+      maxYears: MAX_WITHDRAWAL_YEARS,
+    }));
+    if (!rawWRows.every((row) => Number.isFinite(row.startCapital))) {
+      showError(TOO_LARGE);
+      return;
+    }
+  }
+
+  errorEl.hidden = true;
+  setStale(false);
+  hasResults = true;
+  resultsEl.hidden = false;
+  headlineEl.hidden = false;
 
   const last = rows[rows.length - 1];
   document.getElementById('summary-years').textContent = String(values.years);
@@ -236,7 +286,6 @@ function render() {
   document.getElementById('sum-invested').textContent = fmt.format(last.invested);
   document.getElementById('sum-profit').textContent = fmt.format(last.profit);
 
-  const label = (n) => yearLabel(n, values.startyear);
   renderRows(tableBody, rows, (row) => [
     label(row.year),
     fmt.format(row.initialValue),
@@ -246,26 +295,18 @@ function render() {
     fmt.format(row.totalValue),
   ]);
 
-  withdrawalsEl.hidden = !fields.withdraw.checked;
-  if (withdrawalsEl.hidden) return;
+  const savingsHeadline = `<strong>${fmt.format(last.totalValue)}</strong> after ${values.years} `
+    + `${values.years === 1 ? 'year' : 'years'}.`;
+  const savingsText = `${fmt.format(last.totalValue)} after ${values.years} `
+    + `${values.years === 1 ? 'year' : 'years'}.`;
 
-  const firstYear = values.years + 1;
-  const { rows: rawWRows, depleted } = simulateWithdrawals({
-    startCapital: rawRows[rawRows.length - 1].totalValue,
-    annualRate: values.rate,
-    mode: fields.wmode.value,
-    frequency: fields.wfreq.value,
-    amount: values.wamount,
-    withdrawalRate: values.wrate,
-    inflationAdjust: fields.inflate.checked,
-    inflationRate: values.inflation,
-    firstYear,
-    maxYears: MAX_WITHDRAWAL_YEARS,
-  });
-  if (!rawWRows.every((row) => Number.isFinite(row.startCapital))) {
-    showError(TOO_LARGE);
+  withdrawalsEl.hidden = !withdraw;
+  if (!withdraw) {
+    headlineEl.innerHTML = savingsHeadline;
+    announce(savingsText);
     return;
   }
+
   const wRows = roundWithdrawalRows(rawWRows);
 
   document.getElementById('w-first-year').textContent = label(firstYear);
@@ -275,26 +316,39 @@ function render() {
   // Counts the years whose withdrawal was paid in full; the money runs out during the next one.
   const fullYears = wRows.length - 1;
   const nothingWithdrawn = rawWRows[0].annualWithdrawal === 0;
+  const yearsWord = fullYears === 1 ? 'year' : 'years';
   let lasts;
+  let lastsSentence;
   if (nothingWithdrawn) {
     lasts = 'Nothing is withdrawn (no capital)';
+    lastsSentence = 'There is no capital to withdraw.';
   } else if (depleted) {
-    lasts = `${fullYears} full ${fullYears === 1 ? 'year' : 'years'};`
+    lasts = `${fullYears} full ${yearsWord};`
       + ` runs out during year ${label(lastW.year)}`;
+    lastsSentence = `the money lasts <strong>${fullYears} full ${yearsWord}</strong>`
+      + ` and runs out during year ${label(lastW.year)}.`;
   } else {
-    lasts = `over ${MAX_WITHDRAWAL_YEARS} years`;
+    lasts = `Over ${MAX_WITHDRAWAL_YEARS} years`;
+    lastsSentence = `the money lasts <strong>over ${MAX_WITHDRAWAL_YEARS} years</strong>.`;
   }
   document.getElementById('w-lasts').textContent = lasts;
+
+  const raised = fields.inflate.checked ? ', raised yearly by inflation' : '';
+  headlineEl.innerHTML = nothingWithdrawn
+    ? `${savingsHeadline} ${lastsSentence}`
+    : `${savingsHeadline} Withdrawing ${fmt.format(wRows[0].annualWithdrawal)} a year${raised},`
+      + ` ${lastsSentence}`;
+  announce(headlineEl.textContent);
 
   // With nothing to withdraw, every row would be the same: show the first one only.
   renderRows(wTableBody, nothingWithdrawn ? wRows.slice(0, 1) : wRows, (row) => [
     label(row.year),
     fmt.format(row.startCapital),
     fmt.format(row.change),
-    fmt.format(row.annualWithdrawal),
+    row.partial ? `${fmt.format(row.annualWithdrawal)} (partial)` : fmt.format(row.annualWithdrawal),
     fmt.format(row.monthlyWithdrawal),
     fmt.format(row.endCapital),
-  ], (row) => (row.endCapital < 0 ? 'negative' : ''));
+  ], (row) => (row.partial ? 'partial' : ''));
 }
 
 restoreInputs();

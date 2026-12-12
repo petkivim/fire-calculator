@@ -57,9 +57,10 @@
       <div class="field">
         <label for="rate">Annual interest rate</label>
         <div class="input-unit">
-          <input id="rate" name="rate" type="number" inputmode="decimal" min="0" max="100" step="any" value="7" required>
+          <input id="rate" name="rate" type="number" inputmode="decimal" min="0" max="100" step="any" value="7" required aria-describedby="rate-hint">
           <span class="unit">%</span>
         </div>
+        <p class="field-hint" id="rate-hint">Expected yearly return, before inflation.</p>
       </div>
 
       <div class="field">
@@ -113,9 +114,10 @@
           <div class="field" id="wrate-field">
             <label for="wrate">Withdrawal rate per year</label>
             <div class="input-unit">
-              <input id="wrate" name="wrate" type="number" inputmode="decimal" min="0" max="100" step="any" value="4">
+              <input id="wrate" name="wrate" type="number" inputmode="decimal" min="0" max="100" step="any" value="4" aria-describedby="wrate-hint">
               <span class="unit">%</span>
             </div>
+            <p class="field-hint" id="wrate-hint">Share of the capital when withdrawals start (the &ldquo;4% rule&rdquo;).</p>
           </div>
 
           <div class="field">
@@ -138,7 +140,10 @@
 
     <p id="error" class="error" role="alert" hidden></p>
 
-    <section id="results" aria-live="polite">
+    <p id="headline" class="headline" hidden></p>
+    <p id="status" class="visually-hidden" role="status"></p>
+
+    <section id="results" hidden>
       <h2>After <span id="summary-years">20</span> years</h2>
       <dl class="summary">
         <div><dt>Total value</dt><dd id="sum-total"></dd></div>
@@ -164,7 +169,7 @@
       </div>
     </section>
 
-    <section id="withdrawals" aria-live="polite">
+    <section id="withdrawals" hidden>
       <h2>Withdrawals from year <span id="w-first-year">21</span></h2>
       <dl class="summary">
         <div><dt>Capital when withdrawals start</dt><dd id="w-start"></dd></div>
@@ -206,7 +211,8 @@
         shown before that year's interest, which is added to the next year's starting capital.
         A fixed withdrawal amount is in money at the time withdrawals start: it is not raised
         for inflation during the evaluation period. "Capital lasts" counts the years whose
-        withdrawal is paid in full; the money runs out during the next year.
+        withdrawal is paid in full; the money runs out during the next year, when only the
+        remaining capital is withdrawn (marked &ldquo;partial&rdquo;).
         No taxes or fees are taken into account, and inflation only affects
         the withdrawal amounts. This is an illustration, not financial advice.
       </p>

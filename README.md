@@ -26,9 +26,9 @@ dependencies and no build step, so GitHub Pages can serve it as is.
   - year-by-year table with the capital at the start of the year, the change from the
     previous year, the annual and monthly withdrawal, and the capital at the end of the year
     (before interest).
-    It runs until the first year that ends with negative capital (at most 100 years).
-    "Capital lasts" counts the years whose withdrawal is paid in full; the money runs out
-    during the next year.
+    It runs until the capital runs out (at most 100 years); in that last year only the
+    remaining capital is withdrawn, marked "partial". "Capital lasts" counts the years whose
+    withdrawal is paid in full; the money runs out during the next year.
 - Results update as you type. The inputs are saved in the browser and in the URL, so you can
   bookmark or share a calculation.
 
