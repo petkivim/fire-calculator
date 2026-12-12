@@ -1,0 +1,19 @@
+# Development setup with live reload: edits to the files are served at once and open
+# browser tabs reload by themselves. No rebuild needed.
+#
+#   docker compose -f docker-compose.dev.yml up
+#
+# For the production image (nginx), use docker-compose.yml instead.
+services:
+  fire-calculator-dev:
+    image: node:22-alpine
+    working_dir: /app
+    command: node scripts/dev-server.js
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8080
+    volumes:
+      - .:/app:ro
+    ports:
+      - "8080:8080"
+    init: true
