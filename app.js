@@ -103,7 +103,13 @@ function render() {
     years: fields.years.value.trim(),
   });
 
-  const fmt = new Intl.NumberFormat(undefined, { style: 'currency', currency });
+  // Show whole amounts only: values are rounded to the nearest integer for display.
+  const fmt = new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  });
   const rows = calculate({
     initial: values.initial,
     monthly: values.monthly,
