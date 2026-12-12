@@ -48,19 +48,29 @@ let hasResults = false;
 // storage). Until then it is not saved, so the default keeps following the current year.
 let startYearSet = false;
 
+// True while the page shows a shared link that the visitor has not edited yet. Until then
+// the visitor's own saved inputs are neither mixed into the link nor overwritten by it.
+let fromLink = false;
+
 const isCheckbox = (el) => el.type === 'checkbox';
 const isSelect = (el) => el.tagName === 'SELECT';
 const allowedOptions = (el) => Array.from(el.options, (o) => o.value);
 
-/** Restore inputs: URL query string wins over localStorage, which wins over HTML defaults. */
+/**
+ * Restore inputs. A URL with any calculator parameter is a shared link: it is used on its
+ * own, over the HTML defaults. Otherwise the inputs saved in localStorage are used.
+ */
 function restoreInputs() {
-  let saved = {};
-  try {
-    saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-  } catch {
-    saved = {};
-  }
   const params = new URLSearchParams(location.search);
+  fromLink = Object.keys(fields).some((name) => params.has(name));
+  let saved = {};
+  if (!fromLink) {
+    try {
+      saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    } catch {
+      saved = {};
+    }
+  }
   for (const [name, el] of Object.entries(fields)) {
     const value = params.get(name) ?? saved[name];
     if (name === 'startyear') {
@@ -86,10 +96,12 @@ function persistInputs() {
     values[name] = isCheckbox(el) ? (el.checked ? '1' : '0') : el.value.trim();
   }
   if (!startYearSet) delete values.startyear;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
-  } catch {
-    // Storage may be unavailable (private mode); ignore.
+  if (!fromLink) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
+    } catch {
+      // Storage may be unavailable (private mode); ignore.
+    }
   }
   const params = new URLSearchParams(values);
   history.replaceState(null, '', `${location.pathname}?${params}`);
@@ -197,7 +209,23 @@ function renderRows(tbody, rows, cellsFn, rowClassFn = () => '') {
   tbody.replaceChildren(fragment);
 }
 
-const TOO_LARGE = 'The result is too large to show. Lower the amounts, the interest rate or '
+/** A headline part shown in bold. */
+const strong = (text) => ({ strong: text });
+
+/**
+ * Set the headline from plain strings and strong() parts. Built with textContent, never
+ * innerHTML, so no input value can ever become markup.
+ */
+function setHeadline(parts) {
+  headlineEl.replaceChildren(...parts.map((part) => {
+    if (typeof part === 'string') return document.createTextNode(part);
+    const el = document.createElement('strong');
+    el.textContent = part.strong;
+    return el;
+  }));
+}
+
+const TOO_LARGE ='The result is too large to show. Lower the amounts, the interest rate or '
   + 'the evaluation period.';
 
 function showError(message) {
@@ -295,15 +323,15 @@ function render() {
     fmt.format(row.totalValue),
   ]);
 
-  const savingsHeadline = `<strong>${fmt.format(last.totalValue)}</strong> after ${values.years} `
-    + `${values.years === 1 ? 'year' : 'years'}.`;
-  const savingsText = `${fmt.format(last.totalValue)} after ${values.years} `
-    + `${values.years === 1 ? 'year' : 'years'}.`;
+  const savingsHeadline = [
+    strong(fmt.format(last.totalValue)),
+    ` after ${values.years} ${values.years === 1 ? 'year' : 'years'}.`,
+  ];
 
   withdrawalsEl.hidden = !withdraw;
   if (!withdraw) {
-    headlineEl.innerHTML = savingsHeadline;
-    announce(savingsText);
+    setHeadline(savingsHeadline);
+    announce(headlineEl.textContent);
     return;
   }
 
@@ -321,23 +349,29 @@ function render() {
   let lastsSentence;
   if (nothingWithdrawn) {
     lasts = 'Nothing is withdrawn (no capital)';
-    lastsSentence = 'There is no capital to withdraw.';
+    lastsSentence = ['There is no capital to withdraw.'];
   } else if (depleted) {
     lasts = `${fullYears} full ${yearsWord};`
       + ` runs out during year ${label(lastW.year)}`;
-    lastsSentence = `the money lasts <strong>${fullYears} full ${yearsWord}</strong>`
-      + ` and runs out during year ${label(lastW.year)}.`;
+    lastsSentence = [
+      'the money lasts ',
+      strong(`${fullYears} full ${yearsWord}`),
+      ` and runs out during year ${label(lastW.year)}.`,
+    ];
   } else {
     lasts = `Over ${MAX_WITHDRAWAL_YEARS} years`;
-    lastsSentence = `the money lasts <strong>over ${MAX_WITHDRAWAL_YEARS} years</strong>.`;
+    lastsSentence = ['the money lasts ', strong(`over ${MAX_WITHDRAWAL_YEARS} years`), '.'];
   }
   document.getElementById('w-lasts').textContent = lasts;
 
   const raised = fields.inflate.checked ? ', raised yearly by inflation' : '';
-  headlineEl.innerHTML = nothingWithdrawn
-    ? `${savingsHeadline} ${lastsSentence}`
-    : `${savingsHeadline} Withdrawing ${fmt.format(wRows[0].annualWithdrawal)} a year${raised},`
-      + ` ${lastsSentence}`;
+  setHeadline(nothingWithdrawn
+    ? [...savingsHeadline, ' ', ...lastsSentence]
+    : [
+      ...savingsHeadline,
+      ` Withdrawing ${fmt.format(wRows[0].annualWithdrawal)} a year${raised}, `,
+      ...lastsSentence,
+    ]);
   announce(headlineEl.textContent);
 
   // With nothing to withdraw, every row would be the same: show the first one only.
@@ -354,6 +388,11 @@ function render() {
 restoreInputs();
 fields.startyear.addEventListener('input', () => {
   startYearSet = true;
+});
+// The first edit makes the calculation the visitor's own, so it is saved from then on.
+// Registered before render, so that edit is already saved.
+form.addEventListener('input', () => {
+  fromLink = false;
 });
 form.addEventListener('input', render);
 form.addEventListener('change', render);

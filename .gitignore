@@ -30,3 +30,4 @@ tmp/
 
 # Claude Code local settings
 .claude/
+.security-reviews/

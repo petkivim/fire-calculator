@@ -14,6 +14,14 @@ const PORT = Number(process.env.PORT) || 8080;
 const HOST = process.env.HOST || '127.0.0.1';
 const POLL_MS = 300;
 const RELOAD_PATH = '/__livereload';
+const CLIENT_PATH = '/__livereload.js';
+const MAX_CLIENTS = 50;
+// Only loopback host names may address the server, which blocks DNS rebinding. Add more
+// (e.g. a LAN IP for testing on a phone) with ALLOWED_HOSTS=name1,name2.
+const ALLOWED_HOSTS = new Set([
+  'localhost', '127.0.0.1', '[::1]',
+  ...(process.env.ALLOWED_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean),
+]);
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -28,16 +36,41 @@ const TYPES = {
   '.ico': 'image/x-icon',
 };
 
-const CLIENT = `<script>
-new EventSource('${RELOAD_PATH}').addEventListener('reload', () => location.reload());
-</script>`;
+// Served as an external script, so the page's Content-Security-Policy (script-src 'self')
+// allows it.
+const CLIENT_JS = `new EventSource('${RELOAD_PATH}').addEventListener('reload', () => location.reload());\n`;
+const CLIENT = `<script src="${CLIENT_PATH}"></script>`;
 
 const clients = new Set();
 
 const server = createServer(async (req, res) => {
-  const { pathname } = new URL(req.url, 'http://localhost');
+  const host = (req.headers.host || '').replace(/:\d+$/, '').toLowerCase();
+  if (!ALLOWED_HOSTS.has(host)) {
+    res.writeHead(421).end('Misdirected request');
+    return;
+  }
+
+  // A malformed URL (e.g. "/%") must not throw outside a try: in an async handler that
+  // becomes an unhandled rejection, which stops the whole process.
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  } catch {
+    res.writeHead(400).end('Bad request');
+    return;
+  }
+
+  if (pathname === CLIENT_PATH) {
+    res.writeHead(200, { 'Content-Type': TYPES['.js'], 'Cache-Control': 'no-store' });
+    res.end(CLIENT_JS);
+    return;
+  }
 
   if (pathname === RELOAD_PATH) {
+    if (clients.size >= MAX_CLIENTS) {
+      res.writeHead(503).end('Too many live-reload connections');
+      return;
+    }
     res.writeHead(200, {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
@@ -49,7 +82,7 @@ const server = createServer(async (req, res) => {
     return;
   }
 
-  let file = resolve(ROOT, '.' + decodeURIComponent(pathname));
+  let file = resolve(ROOT, '.' + pathname);
   if (file !== ROOT && !file.startsWith(ROOT + sep)) {
     res.writeHead(403).end('Forbidden');
     return;
