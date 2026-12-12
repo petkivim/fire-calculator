@@ -3,8 +3,9 @@
  *
  * Convention:
  * - Interest compounds monthly at annualRate / 12.
- * - Monthly investments are deposited at the end of each month, so a deposit
- *   starts earning interest the following month.
+ * - Monthly investments are deposited at the beginning of each month, so each
+ *   deposit earns interest for the month it is made in: January's deposit earns
+ *   12 months of interest by year end, February's 11, ..., December's 1.
  *
  * The math is currency-agnostic: all amounts are in whatever currency the user chose.
  *
@@ -25,7 +26,7 @@ export function calculate({ initial, monthly, annualRate, years }) {
   for (let year = 1; year <= years; year++) {
     for (let month = 0; month < 12; month++) {
       initialPot *= 1 + monthlyRate;
-      monthlyPot = monthlyPot * (1 + monthlyRate) + monthly;
+      monthlyPot = (monthlyPot + monthly) * (1 + monthlyRate);
     }
     const totalValue = initialPot + monthlyPot;
     const invested = initial + monthly * 12 * year;

@@ -28,10 +28,16 @@ test('initial investment only compounds monthly', () => {
   close(y2.profit, 10000 * 1.01 ** 24 - 10000);
 });
 
-test('monthly deposits at end of month follow the annuity formula', () => {
+test('monthly deposits at start of month: Jan earns 12 months, Dec earns 1', () => {
   const r = 0.06 / 12;
   const [y1] = calculate({ initial: 0, monthly: 100, annualRate: 6, years: 1 });
-  close(y1.monthlyValue, (100 * ((1 + r) ** 12 - 1)) / r);
+  let expected = 0;
+  for (let monthsInvested = 12; monthsInvested >= 1; monthsInvested--) {
+    expected += 100 * (1 + r) ** monthsInvested;
+  }
+  close(y1.monthlyValue, expected);
+  // Same thing via the annuity-due formula.
+  close(y1.monthlyValue, ((100 * ((1 + r) ** 12 - 1)) / r) * (1 + r));
   close(y1.invested, 1200);
 });
 
@@ -41,7 +47,7 @@ test('mixed case: total = initial part + monthly part, profit = total - invested
   const r = 0.07 / 12;
   const last = rows[19];
   close(last.initialValue, 10000 * (1 + r) ** 240, 1e-4);
-  close(last.monthlyValue, (500 * ((1 + r) ** 240 - 1)) / r, 1e-4);
+  close(last.monthlyValue, ((500 * ((1 + r) ** 240 - 1)) / r) * (1 + r), 1e-4);
   for (const row of rows) {
     close(row.totalValue, row.initialValue + row.monthlyValue);
     close(row.invested, 10000 + 500 * 12 * row.year);

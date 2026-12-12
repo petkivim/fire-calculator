@@ -22,7 +22,9 @@ dependencies and no build step, so GitHub Pages can serve it as is.
 ## Calculation assumptions
 
 - Interest compounds monthly at the annual rate ÷ 12.
-- Monthly investments are made at the end of each month.
+- Monthly investments are made at the beginning of each month. Each one earns interest
+  for the month it is made in, so by the end of the year January's investment has earned
+  12 months of interest, February's 11, and December's 1.
 - Taxes, fees and inflation are not taken into account.
 
 The calculation lives in [`calc.js`](calc.js) as a pure function, `calculate()`.
