@@ -1,0 +1,29 @@
+# IDEs and editors
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Node (used only for running tests)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm/
+
+# Environment and local overrides
+.env
+.env.*
+docker-compose.override.yml
+
+# Logs and temporary files
+*.log
+tmp/
+.cache/
