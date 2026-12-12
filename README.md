@@ -21,7 +21,9 @@ dependencies and no build step, so GitHub Pages can serve it as is.
 
 ## Calculation assumptions
 
-- Interest compounds monthly at the annual rate ÷ 12.
+- The interest rate is the effective annual return: an amount invested for a whole year
+  grows by exactly that rate (300 000 at 5 % becomes 315 000). Interest is credited
+  monthly at the equivalent monthly rate, (1 + rate)^(1/12) − 1 (about 0.407 % for 5 %).
 - Monthly investments are made at the beginning of each month. Each one earns interest
   for the month it is made in, so by the end of the year January's investment has earned
   12 months of interest, February's 11, and December's 1.

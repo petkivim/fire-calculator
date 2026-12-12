@@ -2,7 +2,9 @@
  * Compound-interest projection used by the FIRE calculator.
  *
  * Convention:
- * - Interest compounds monthly at annualRate / 12.
+ * - annualRate is the effective annual return: an amount invested for a full
+ *   year grows by exactly annualRate %. Interest is credited monthly at the
+ *   equivalent monthly rate (1 + annualRate/100)^(1/12) - 1.
  * - Monthly investments are deposited at the beginning of each month, so each
  *   deposit earns interest for the month it is made in: January's deposit earns
  *   12 months of interest by year end, February's 11, ..., December's 1.
@@ -18,7 +20,7 @@
  *   totalValue: number, invested: number, profit: number}>}
  */
 export function calculate({ initial, monthly, annualRate, years }) {
-  const monthlyRate = annualRate / 100 / 12;
+  const monthlyRate = (1 + annualRate / 100) ** (1 / 12) - 1;
   let initialPot = initial;
   let monthlyPot = 0;
   const rows = [];

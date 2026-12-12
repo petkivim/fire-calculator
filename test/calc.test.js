@@ -19,17 +19,17 @@ test('zero interest: values equal invested capital, no profit', () => {
   });
 });
 
-test('initial investment only compounds monthly', () => {
-  const [y1, y2] = calculate({ initial: 10000, monthly: 0, annualRate: 12, years: 2 });
-  close(y1.initialValue, 10000 * 1.01 ** 12);
-  close(y2.initialValue, 10000 * 1.01 ** 24);
+test('initial investment grows by exactly the annual rate each year', () => {
+  const [y1, y2] = calculate({ initial: 300000, monthly: 0, annualRate: 5, years: 2 });
+  close(y1.initialValue, 315000);
+  close(y2.initialValue, 330750);
   close(y2.monthlyValue, 0);
-  close(y2.invested, 10000);
-  close(y2.profit, 10000 * 1.01 ** 24 - 10000);
+  close(y2.invested, 300000);
+  close(y2.profit, 30750);
 });
 
 test('monthly deposits at start of month: Jan earns 12 months, Dec earns 1', () => {
-  const r = 0.06 / 12;
+  const r = 1.06 ** (1 / 12) - 1;
   const [y1] = calculate({ initial: 0, monthly: 100, annualRate: 6, years: 1 });
   let expected = 0;
   for (let monthsInvested = 12; monthsInvested >= 1; monthsInvested--) {
@@ -44,9 +44,9 @@ test('monthly deposits at start of month: Jan earns 12 months, Dec earns 1', () 
 test('mixed case: total = initial part + monthly part, profit = total - invested', () => {
   const rows = calculate({ initial: 10000, monthly: 500, annualRate: 7, years: 20 });
   assert.equal(rows.length, 20);
-  const r = 0.07 / 12;
+  const r = 1.07 ** (1 / 12) - 1;
   const last = rows[19];
-  close(last.initialValue, 10000 * (1 + r) ** 240, 1e-4);
+  close(last.initialValue, 10000 * 1.07 ** 20, 1e-4);
   close(last.monthlyValue, ((500 * ((1 + r) ** 240 - 1)) / r) * (1 + r), 1e-4);
   for (const row of rows) {
     close(row.totalValue, row.initialValue + row.monthlyValue);
