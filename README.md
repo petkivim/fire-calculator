@@ -8,8 +8,9 @@ dependencies and no build step, so GitHub Pages can serve it as is.
 
 - Inputs: initial investment, monthly investment, expected annual interest rate (%) and
   evaluation period (years).
-- Optional starting year (the current year by default). With it, the tables show each year
-  as its number and calendar year, such as `1 (2027)`. Clear it to show only year numbers.
+- Optional starting year (the current year by default, until you change it). With it, the
+  tables show each year as its number and calendar year: with 2026 as the starting year,
+  year 1 is shown as `1 (2026)`. Clear it to show only year numbers.
 - Currency selector (EUR, USD, GBP, SEK, NOK, DKK, CHF, JPY, CAD, AUD). The currency only
   affects formatting. No exchange-rate conversion is done.
 - Year-by-year table with, at the end of each year:
@@ -26,6 +27,8 @@ dependencies and no build step, so GitHub Pages can serve it as is.
     previous year, the annual and monthly withdrawal, and the capital at the end of the year
     (before interest).
     It runs until the first year that ends with negative capital (at most 100 years).
+    "Capital lasts" counts the years whose withdrawal is paid in full; the money runs out
+    during the next year.
 - Results update as you type. The inputs are saved in the browser and in the URL, so you can
   bookmark or share a calculation.
 
@@ -49,7 +52,13 @@ dependencies and no build step, so GitHub Pages can serve it as is.
   the next year's starting capital. The change compares the capital at the start of the year
   with the previous year's. The first withdrawal year starts with the saving phase's final
   total, so its change is 0.
+- A fixed withdrawal amount is in money at the time withdrawals start. It is not raised for
+  inflation during the evaluation period, so to plan in today's money, enter the amount
+  already raised by the inflation you expect until then.
 - Taxes and fees are not taken into account. Inflation only affects the withdrawal amounts.
+- Amounts are shown rounded to whole currency units. The parts are rounded first and the
+  totals are computed from them, so the shown figures add up (total value = its two parts,
+  profit = total value − invested capital, end capital = start capital − withdrawal).
 
 The calculation lives in [`calc.js`](calc.js) as two pure functions, `calculate()` for the
 saving phase and `simulateWithdrawals()` for the withdrawal phase.
