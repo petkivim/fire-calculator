@@ -207,9 +207,9 @@ function render() {
     String(row.year),
     fmt.format(row.initialValue),
     fmt.format(row.monthlyValue),
-    fmt.format(row.totalValue),
     fmt.format(row.invested),
     fmt.format(row.profit),
+    fmt.format(row.totalValue),
   ]);
 
   withdrawalsEl.hidden = !fields.withdraw.checked;
@@ -240,11 +240,11 @@ function render() {
   renderRows(wTableBody, wRows, (row) => [
     String(row.year),
     fmt.format(row.startCapital),
+    fmt.format(row.change),
     fmt.format(row.annualWithdrawal),
     fmt.format(row.monthlyWithdrawal),
     fmt.format(row.endCapital),
-    fmt.format(row.change),
-  ], (row) => (row.endCapital < 0 ? 'negative' : ''));
+  ],(row) => (row.endCapital < 0 ? 'negative' : ''));
 }
 
 restoreInputs();
