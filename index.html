@@ -62,6 +62,60 @@
           <span class="unit">years</span>
         </div>
       </div>
+
+      <fieldset class="withdrawals">
+        <legend>
+          <label class="check" for="withdraw">
+            <input id="withdraw" name="withdraw" type="checkbox" checked>
+            Simulate withdrawals after the evaluation period
+          </label>
+        </legend>
+
+        <div class="withdraw-fields" id="withdraw-fields">
+          <div class="field">
+            <label for="wmode">Withdraw</label>
+            <select id="wmode" name="wmode">
+              <option value="rate">Withdrawal rate</option>
+              <option value="amount">Fixed amount</option>
+            </select>
+          </div>
+
+          <div class="field" id="wfreq-field">
+            <label for="wfreq">Defined per</label>
+            <select id="wfreq" name="wfreq">
+              <option value="annual">Year</option>
+              <option value="monthly">Month</option>
+            </select>
+          </div>
+
+          <div class="field" id="wamount-field">
+            <label for="wamount">Withdrawal per <span data-period>year</span></label>
+            <div class="input-unit">
+              <input id="wamount" name="wamount" type="number" inputmode="decimal" min="0" step="any" value="12000">
+              <span class="unit" data-currency-symbol>€</span>
+            </div>
+          </div>
+
+          <div class="field" id="wrate-field">
+            <label for="wrate">Withdrawal rate per year</label>
+            <div class="input-unit">
+              <input id="wrate" name="wrate" type="number" inputmode="decimal" min="0" max="100" step="any" value="4">
+              <span class="unit">%</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="check" for="inflate">
+              <input id="inflate" name="inflate" type="checkbox">
+              Raise yearly by inflation
+            </label>
+            <div class="input-unit">
+              <input id="inflation" name="inflation" type="number" inputmode="decimal" min="0" max="100" step="any" value="2" aria-label="Annual inflation" disabled>
+              <span class="unit">% / year</span>
+            </div>
+          </div>
+        </div>
+      </fieldset>
     </form>
 
     <p id="error" class="error" role="alert" hidden></p>
@@ -92,14 +146,47 @@
       </div>
     </section>
 
+    <section id="withdrawals" aria-live="polite">
+      <h2>Withdrawals from year <span id="w-first-year">21</span></h2>
+      <dl class="summary">
+        <div><dt>Capital when withdrawals start</dt><dd id="w-start"></dd></div>
+        <div><dt>First-year withdrawal</dt><dd id="w-first"></dd></div>
+        <div><dt>Capital lasts</dt><dd id="w-lasts"></dd></div>
+      </dl>
+
+      <h2>Withdrawals year by year</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Year</th>
+              <th scope="col">Capital at start of year</th>
+              <th scope="col">Annual withdrawal</th>
+              <th scope="col">Monthly withdrawal</th>
+              <th scope="col">Capital at end of year</th>
+              <th scope="col">Change from previous year</th>
+            </tr>
+          </thead>
+          <tbody id="w-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
     <footer>
       <p>
         Assumptions: the interest rate is the annual return, so an amount invested for a whole
         year grows by exactly that rate. Interest is credited monthly at the equivalent monthly
         rate, and monthly investments
         are made at the beginning of each month, so January's investment earns interest for 12
-        months, February's for 11, and so on. Values are shown at the end of each year. No taxes,
-        fees or inflation are taken into account. This is an illustration, not financial advice.
+        months, February's for 11, and so on. Values are shown at the end of each year.
+        After the evaluation period no new capital is added and the capital keeps earning the
+        same rate. Withdrawals are annualised and taken at the start of each year, even when
+        a fixed amount is defined per month. A withdrawal rate is always per year and is a
+        share of the capital when withdrawals start; that amount is then kept, or raised yearly
+        by inflation if chosen. In the withdrawal table, the capital at the end of the year is
+        shown before that year's interest, which is added to the next year's starting capital.
+        No taxes or fees are taken into account, and inflation only affects
+        the withdrawal amounts. This is an illustration, not financial advice.
       </p>
     </footer>
   </main>

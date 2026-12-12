@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate } from '../calc.js';
+import { calculate, simulateWithdrawals } from '../calc.js';
 
 const close = (actual, expected, eps = 1e-6) =>
   assert.ok(Math.abs(actual - expected) < eps, `${actual} != ${expected}`);
@@ -53,4 +53,89 @@ test('mixed case: total = initial part + monthly part, profit = total - invested
     close(row.invested, 10000 + 500 * 12 * row.year);
     close(row.profit, row.totalValue - row.invested);
   }
+});
+
+test('withdrawals: fixed monthly amount at 0 % interest stops at first negative year', () => {
+  const { rows, depleted } = simulateWithdrawals({
+    startCapital: 30000, annualRate: 0, mode: 'amount', frequency: 'monthly', amount: 1000,
+    firstYear: 21,
+  });
+  assert.equal(depleted, true);
+  assert.equal(rows.length, 3);
+  assert.deepEqual(rows.map((r) => r.year), [21, 22, 23]);
+  rows.forEach((r) => {
+    close(r.annualWithdrawal, 12000);
+    close(r.monthlyWithdrawal, 1000);
+    close(r.endCapital, r.startCapital - 12000);
+  });
+  close(rows[0].change, 0);
+  close(rows[1].change, -12000);
+  close(rows[2].change, -12000);
+  close(rows[0].startCapital, 30000);
+  close(rows[0].endCapital, 18000);
+  close(rows[1].startCapital, 18000);
+  close(rows[2].endCapital, -6000);
+});
+
+test('withdrawals: rate is taken from starting capital at the start of the year', () => {
+  const { rows } = simulateWithdrawals({
+    startCapital: 100000, annualRate: 5, mode: 'rate', frequency: 'annual', withdrawalRate: 4,
+    maxYears: 2,
+  });
+  close(rows[0].annualWithdrawal, 4000);
+  // End of year is before interest; the interest goes into next year's starting capital.
+  close(rows[0].endCapital, 96000);
+  close(rows[1].startCapital, 96000 * 1.05);
+  // The amount stays fixed; it is not recomputed from the current capital.
+  close(rows[1].annualWithdrawal, 4000);
+  close(rows[1].endCapital, 96000 * 1.05 - 4000);
+});
+
+test('withdrawals: inflation adjustment raises the amount every year', () => {
+  const { rows } = simulateWithdrawals({
+    startCapital: 1e6, annualRate: 5, mode: 'amount', frequency: 'annual', amount: 10000,
+    inflationAdjust: true, inflationRate: 2, maxYears: 3,
+  });
+  close(rows[0].annualWithdrawal, 10000);
+  close(rows[1].annualWithdrawal, 10200);
+  close(rows[2].annualWithdrawal, 10000 * 1.02 ** 2);
+});
+
+test('withdrawals: change is relative to the previous year, including growth', () => {
+  const { rows } = simulateWithdrawals({
+    startCapital: 100000, annualRate: 10, mode: 'amount', frequency: 'annual', amount: 5000,
+    maxYears: 2,
+  });
+  close(rows[0].change, 0);
+  close(rows[1].change, 95000 * 1.1 - 100000);
+});
+
+test('withdrawals: monthly and annual amounts are annualised identically', () => {
+  const base = { startCapital: 200000, annualRate: 6 };
+  const same = (a, b) => {
+    assert.equal(a.rows.length, b.rows.length);
+    a.rows.forEach((r, i) => close(r.endCapital, b.rows[i].endCapital));
+  };
+  same(
+    simulateWithdrawals({ ...base, mode: 'amount', frequency: 'monthly', amount: 1000 }),
+    simulateWithdrawals({ ...base, mode: 'amount', frequency: 'annual', amount: 12000 }),
+  );
+});
+
+test('withdrawals: a rate is always annual, whatever the frequency', () => {
+  const base = { startCapital: 200000, annualRate: 6, mode: 'rate', withdrawalRate: 4 };
+  const monthly = simulateWithdrawals({ ...base, frequency: 'monthly' });
+  const annual = simulateWithdrawals({ ...base, frequency: 'annual' });
+  close(monthly.rows[0].annualWithdrawal, 8000);
+  assert.equal(monthly.rows.length, annual.rows.length);
+  monthly.rows.forEach((r, i) => close(r.endCapital, annual.rows[i].endCapital));
+});
+
+test('withdrawals: capital that never runs out stops at maxYears', () => {
+  const { rows, depleted } = simulateWithdrawals({
+    startCapital: 100000, annualRate: 7, mode: 'rate', frequency: 'annual', withdrawalRate: 3,
+  });
+  assert.equal(depleted, false);
+  assert.equal(rows.length, 100);
+  assert.ok(rows.every((r) => r.endCapital > 0));
 });
