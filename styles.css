@@ -45,6 +45,7 @@ h2 { font-size: 1.15rem; margin: 2rem 0 .75rem; }
 form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: end;
   gap: 1rem;
   background: var(--surface);
   border: 1px solid var(--border);
