@@ -30,7 +30,8 @@ dependencies and no build step, so GitHub Pages can serve it as is.
     remaining capital is withdrawn, marked "partial". "Capital lasts" counts the years whose
     withdrawal is paid in full; the money runs out during the next year.
 - Results update as you type. The inputs are saved in the browser and in the URL, so you can
-  bookmark or share a calculation.
+  bookmark or share a calculation. Opening a shared link shows that calculation without
+  touching your own saved inputs; they are replaced only once you edit a field.
 
 ## Calculation assumptions
 
@@ -99,6 +100,11 @@ npm run dev
 
 The dev server is [`scripts/dev-server.js`](scripts/dev-server.js). It has no dependencies
 and is not part of the production image, which still serves the files with nginx.
+
+The dev server is reachable only from this computer, and answers only requests addressed
+to `localhost`, `127.0.0.1` or `[::1]`. To open it from another device, for example a
+phone, publish the port on your network address in a `docker-compose.override.yml` and
+list that address in `ALLOWED_HOSTS` (comma-separated).
 
 ## Run the tests
 

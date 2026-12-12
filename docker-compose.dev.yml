@@ -15,5 +15,6 @@ services:
     volumes:
       - .:/app:ro
     ports:
-      - "8080:8080"
+      # Loopback only: the dev server must not be reachable from the local network.
+      - "127.0.0.1:8080:8080"
     init: true
