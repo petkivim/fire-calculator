@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FIRE Calculator</title>
+  <meta name="description" content="Compound-interest calculator for financial independence, retire early (FIRE) planning.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>FIRE Calculator</h1>
+      <p class="lead">See how an initial investment and regular monthly investments grow over time.</p>
+    </header>
+
+    <form id="calc-form" novalidate>
+      <div class="field">
+        <label for="currency">Currency</label>
+        <select id="currency" name="currency">
+          <option value="EUR">EUR – Euro</option>
+          <option value="USD">USD – US dollar</option>
+          <option value="GBP">GBP – British pound</option>
+          <option value="SEK">SEK – Swedish krona</option>
+          <option value="NOK">NOK – Norwegian krone</option>
+          <option value="DKK">DKK – Danish krone</option>
+          <option value="CHF">CHF – Swiss franc</option>
+          <option value="JPY">JPY – Japanese yen</option>
+          <option value="CAD">CAD – Canadian dollar</option>
+          <option value="AUD">AUD – Australian dollar</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="initial">Initial investment</label>
+        <div class="input-unit">
+          <input id="initial" name="initial" type="number" inputmode="decimal" min="0" step="any" value="10000" required>
+          <span class="unit" data-currency-symbol>€</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="monthly">Monthly investment</label>
+        <div class="input-unit">
+          <input id="monthly" name="monthly" type="number" inputmode="decimal" min="0" step="any" value="500" required>
+          <span class="unit" data-currency-symbol>€</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="rate">Expected annual interest rate</label>
+        <div class="input-unit">
+          <input id="rate" name="rate" type="number" inputmode="decimal" min="0" max="100" step="any" value="7" required>
+          <span class="unit">%</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="years">Evaluation period</label>
+        <div class="input-unit">
+          <input id="years" name="years" type="number" inputmode="numeric" min="1" max="100" step="1" value="20" required>
+          <span class="unit">years</span>
+        </div>
+      </div>
+    </form>
+
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <section id="results" aria-live="polite">
+      <h2>After <span id="summary-years">20</span> years</h2>
+      <dl class="summary">
+        <div><dt>Total value</dt><dd id="sum-total"></dd></div>
+        <div><dt>Invested capital</dt><dd id="sum-invested"></dd></div>
+        <div><dt>Profit</dt><dd id="sum-profit"></dd></div>
+      </dl>
+
+      <h2>Year by year</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Year</th>
+              <th scope="col">Initial investment + interest</th>
+              <th scope="col">Monthly investments + interest</th>
+              <th scope="col">Total value</th>
+              <th scope="col">Invested capital</th>
+              <th scope="col">Profit</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        Assumptions: interest compounds monthly at the annual rate ÷ 12, and monthly investments
+        are made at the end of each month. Values are shown at the end of each year. No taxes,
+        fees or inflation are taken into account. This is an illustration, not financial advice.
+      </p>
+    </footer>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+/**
+ * Compound-interest projection used by the FIRE calculator.
+ *
+ * Convention:
+ * - Interest compounds monthly at annualRate / 12.
+ * - Monthly investments are deposited at the end of each month, so a deposit
+ *   starts earning interest the following month.
+ *
+ * The math is currency-agnostic: all amounts are in whatever currency the user chose.
+ *
+ * @param {object} params
+ * @param {number} params.initial    Initial investment (>= 0).
+ * @param {number} params.monthly    Monthly investment (>= 0).
+ * @param {number} params.annualRate Expected annual interest rate in percent (e.g. 7 for 7 %).
+ * @param {number} params.years      Evaluation period in whole years (>= 1).
+ * @returns {Array<{year: number, initialValue: number, monthlyValue: number,
+ *   totalValue: number, invested: number, profit: number}>}
+ */
+export function calculate({ initial, monthly, annualRate, years }) {
+  const monthlyRate = annualRate / 100 / 12;
+  let initialPot = initial;
+  let monthlyPot = 0;
+  const rows = [];
+
+  for (let year = 1; year <= years; year++) {
+    for (let month = 0; month < 12; month++) {
+      initialPot *= 1 + monthlyRate;
+      monthlyPot = monthlyPot * (1 + monthlyRate) + monthly;
+    }
+    const totalValue = initialPot + monthlyPot;
+    const invested = initial + monthly * 12 * year;
+    rows.push({
+      year,
+      initialValue: initialPot,
+      monthlyValue: monthlyPot,
+      totalValue,
+      invested,
+      profit: totalValue - invested,
+    });
+  }
+
+  return rows;
+}
