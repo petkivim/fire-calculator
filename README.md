@@ -79,6 +79,27 @@ docker build -t fire-calculator .
 docker run --rm -p 8080:80 fire-calculator
 ```
 
+## Develop with live reload
+
+For development, use the dev setup instead. It mounts the working folder into the
+container, so your edits are served at once and open browser tabs reload by themselves.
+There is no need to rebuild or restart:
+
+```bash
+docker compose -f docker-compose.dev.yml up
+```
+
+Then open <http://localhost:8080>. The inputs are kept in the URL, so a reload keeps them.
+
+Or, with Node installed (18 or later), without Docker:
+
+```bash
+npm run dev
+```
+
+The dev server is [`scripts/dev-server.js`](scripts/dev-server.js). It has no dependencies
+and is not part of the production image, which still serves the files with nginx.
+
 ## Run the tests
 
 The unit tests use Node's built-in test runner (Node 18 or later):
