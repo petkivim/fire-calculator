@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate, simulateWithdrawals, yearLabel } from '../calc.js';
+import {
+  calculate, roundSavingsRows, roundWithdrawalRows, simulateWithdrawals, wholeUnits, yearLabel,
+} from '../calc.js';
 
 const close = (actual, expected, eps = 1e-6) =>
   assert.ok(Math.abs(actual - expected) < eps, `${actual} != ${expected}`);
@@ -148,4 +150,49 @@ test('yearLabel: shows the calendar year when a starting year is given', () => {
 test('yearLabel: plain number without a starting year', () => {
   assert.equal(yearLabel(1), '1');
   assert.equal(yearLabel(5, NaN), '5');
+});
+
+test('wholeUnits rounds and never returns -0', () => {
+  assert.equal(wholeUnits(10.4), 10);
+  assert.equal(wholeUnits(10.5), 11);
+  assert.ok(Object.is(wholeUnits(-2.2e-16), 0));
+  assert.ok(Object.is(wholeUnits(-0.4), 0));
+});
+
+test('rounded savings rows add up', () => {
+  // Parts that each round up: 0.5 + 0.5 = 1, invested 0.4 rounds down.
+  const [row] = roundSavingsRows([{
+    year: 1, initialValue: 10.5, monthlyValue: 20.5, totalValue: 31, invested: 0.4, profit: 30.6,
+  }]);
+  assert.deepEqual(row, {
+    year: 1, initialValue: 11, monthlyValue: 21, totalValue: 32, invested: 0, profit: 32,
+  });
+  for (const r of roundSavingsRows(
+    calculate({ initial: 1234.56, monthly: 98.76, annualRate: 6.3, years: 40 }),
+  )) {
+    assert.equal(r.totalValue, r.initialValue + r.monthlyValue);
+    assert.equal(r.profit, r.totalValue - r.invested);
+    assert.ok(Number.isInteger(r.totalValue));
+  }
+});
+
+test('zero interest shows a profit of exactly 0, not -0', () => {
+  for (const r of roundSavingsRows(
+    calculate({ initial: 0, monthly: 0.1, annualRate: 0, years: 5 }),
+  )) {
+    assert.ok(Object.is(r.profit, 0));
+  }
+});
+
+test('rounded withdrawal rows add up', () => {
+  const { rows } = simulateWithdrawals({
+    startCapital: 123456.78, annualRate: 4.4, mode: 'rate', withdrawalRate: 7.3,
+    inflationAdjust: true, inflationRate: 2.7,
+  });
+  const shown = roundWithdrawalRows(rows);
+  assert.equal(shown[0].change, 0);
+  shown.forEach((r, i) => {
+    assert.equal(r.endCapital, r.startCapital - r.annualWithdrawal);
+    if (i > 0) assert.equal(r.change, r.startCapital - shown[i - 1].startCapital);
+  });
 });

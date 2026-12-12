@@ -1,4 +1,6 @@
-import { calculate, simulateWithdrawals, yearLabel } from './calc.js';
+import {
+  calculate, roundSavingsRows, roundWithdrawalRows, simulateWithdrawals, yearLabel,
+} from './calc.js';
 
 const STORAGE_KEY = 'fire-calculator:inputs';
 const MAX_YEARS = 100;
@@ -26,6 +28,10 @@ const tableBody = document.getElementById('table-body');
 const withdrawalsEl = document.getElementById('withdrawals');
 const wTableBody = document.getElementById('w-table-body');
 
+// True once the starting year comes from the user (typed, or restored from the URL or
+// storage). Until then it is not saved, so the default keeps following the current year.
+let startYearSet = false;
+
 const isCheckbox = (el) => el.type === 'checkbox';
 const isSelect = (el) => el.tagName === 'SELECT';
 const allowedOptions = (el) => Array.from(el.options, (o) => o.value);
@@ -43,6 +49,7 @@ function restoreInputs() {
     const value = params.get(name) ?? saved[name];
     if (name === 'startyear') {
       // Default to the current year; an explicit empty value means plain year numbers.
+      startYearSet = value != null;
       el.value = value ?? String(new Date().getFullYear());
       continue;
     }
@@ -62,6 +69,7 @@ function persistInputs() {
   for (const [name, el] of Object.entries(fields)) {
     values[name] = isCheckbox(el) ? (el.checked ? '1' : '0') : el.value.trim();
   }
+  if (!startYearSet) delete values.startyear;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
   } catch {
@@ -82,6 +90,7 @@ function syncWithdrawalInputs() {
   document.getElementById('withdraw-fields').hidden = !on;
   const byRate = fields.wmode.value === 'rate';
   document.getElementById('wamount-field').hidden = byRate;
+  document.getElementById('wamount-hint').hidden = byRate;
   document.getElementById('wrate-field').hidden = !byRate;
   // A withdrawal rate is always annual; only a fixed amount can be defined per month.
   document.getElementById('wfreq-field').hidden = byRate;
@@ -126,14 +135,14 @@ function validate() {
   const withdraw = fields.withdraw.checked;
   const byRate = fields.wmode.value === 'rate';
   if (withdraw && !byRate) {
-    check('wamount', Number.isFinite(values.wamount) && values.wamount >= 0,
-      'Withdrawal amount must be zero or a positive number.');
+    check('wamount', Number.isFinite(values.wamount) && values.wamount > 0,
+      'Withdrawal amount must be a positive number.');
   } else {
     skip('wamount');
   }
   if (withdraw && byRate) {
-    check('wrate', Number.isFinite(values.wrate) && values.wrate >= 0 && values.wrate <= 100,
-      'Withdrawal rate must be between 0 and 100 %.');
+    check('wrate', Number.isFinite(values.wrate) && values.wrate > 0 && values.wrate <= 100,
+      'Withdrawal rate must be more than 0 % and at most 100 %.');
   } else {
     skip('wrate');
   }
@@ -172,6 +181,16 @@ function renderRows(tbody, rows, cellsFn, rowClassFn = () => '') {
   tbody.replaceChildren(fragment);
 }
 
+const TOO_LARGE = 'The result is too large to show. Lower the amounts, the interest rate or '
+  + 'the evaluation period.';
+
+function showError(message) {
+  errorEl.textContent = message;
+  errorEl.hidden = false;
+  resultsEl.hidden = true;
+  withdrawalsEl.hidden = true;
+}
+
 function render() {
   syncWithdrawalInputs();
 
@@ -183,10 +202,7 @@ function render() {
 
   const { values, errors } = validate();
   if (errors.length) {
-    errorEl.textContent = errors.join(' ');
-    errorEl.hidden = false;
-    resultsEl.hidden = true;
-    withdrawalsEl.hidden = true;
+    showError(errors.join(' '));
     return;
   }
   errorEl.hidden = true;
@@ -201,12 +217,18 @@ function render() {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   });
-  const rows = calculate({
+  const rawRows = calculate({
     initial: values.initial,
     monthly: values.monthly,
     annualRate: values.rate,
     years: values.years,
   });
+  if (!Number.isFinite(rawRows[rawRows.length - 1].totalValue)) {
+    showError(TOO_LARGE);
+    return;
+  }
+  // Round once, so the shown figures add up (total = parts, profit = total − invested).
+  const rows = roundSavingsRows(rawRows);
 
   const last = rows[rows.length - 1];
   document.getElementById('summary-years').textContent = String(values.years);
@@ -228,8 +250,8 @@ function render() {
   if (withdrawalsEl.hidden) return;
 
   const firstYear = values.years + 1;
-  const { rows: wRows, depleted } = simulateWithdrawals({
-    startCapital: last.totalValue,
+  const { rows: rawWRows, depleted } = simulateWithdrawals({
+    startCapital: rawRows[rawRows.length - 1].totalValue,
     annualRate: values.rate,
     mode: fields.wmode.value,
     frequency: fields.wfreq.value,
@@ -240,26 +262,45 @@ function render() {
     firstYear,
     maxYears: MAX_WITHDRAWAL_YEARS,
   });
+  if (!rawWRows.every((row) => Number.isFinite(row.startCapital))) {
+    showError(TOO_LARGE);
+    return;
+  }
+  const wRows = roundWithdrawalRows(rawWRows);
 
   document.getElementById('w-first-year').textContent = label(firstYear);
   document.getElementById('w-start').textContent = fmt.format(last.totalValue);
   document.getElementById('w-first').textContent = fmt.format(wRows[0].annualWithdrawal);
   const lastW = wRows[wRows.length - 1];
-  document.getElementById('w-lasts').textContent = depleted
-    ? `${wRows.length - 1} years (runs out in year ${label(lastW.year)})`
-    : `over ${MAX_WITHDRAWAL_YEARS} years`;
+  // Counts the years whose withdrawal was paid in full; the money runs out during the next one.
+  const fullYears = wRows.length - 1;
+  const nothingWithdrawn = rawWRows[0].annualWithdrawal === 0;
+  let lasts;
+  if (nothingWithdrawn) {
+    lasts = 'Nothing is withdrawn (no capital)';
+  } else if (depleted) {
+    lasts = `${fullYears} full ${fullYears === 1 ? 'year' : 'years'};`
+      + ` runs out during year ${label(lastW.year)}`;
+  } else {
+    lasts = `over ${MAX_WITHDRAWAL_YEARS} years`;
+  }
+  document.getElementById('w-lasts').textContent = lasts;
 
-  renderRows(wTableBody, wRows, (row) => [
+  // With nothing to withdraw, every row would be the same: show the first one only.
+  renderRows(wTableBody, nothingWithdrawn ? wRows.slice(0, 1) : wRows, (row) => [
     label(row.year),
     fmt.format(row.startCapital),
     fmt.format(row.change),
     fmt.format(row.annualWithdrawal),
     fmt.format(row.monthlyWithdrawal),
     fmt.format(row.endCapital),
-  ],(row) => (row.endCapital < 0 ? 'negative' : ''));
+  ], (row) => (row.endCapital < 0 ? 'negative' : ''));
 }
 
 restoreInputs();
+fields.startyear.addEventListener('input', () => {
+  startYearSet = true;
+});
 form.addEventListener('input', render);
 form.addEventListener('change', render);
 form.addEventListener('submit', (e) => e.preventDefault());

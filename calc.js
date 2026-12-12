@@ -58,6 +58,63 @@ export function yearLabel(n, startYear) {
 }
 
 /**
+ * Round to whole currency units for display. Never returns −0, so a value that is
+ * zero up to floating-point error is not shown as "−0".
+ *
+ * @param {number} x
+ * @returns {number}
+ */
+export function wholeUnits(x) {
+  return Math.round(x) + 0;
+}
+
+/**
+ * Saving-phase rows rounded for display so that the shown figures add up:
+ * total = initial part + monthly part, and profit = total − invested.
+ *
+ * @param {ReturnType<typeof calculate>} rows
+ * @returns {ReturnType<typeof calculate>}
+ */
+export function roundSavingsRows(rows) {
+  return rows.map((row) => {
+    const initialValue = wholeUnits(row.initialValue);
+    const monthlyValue = wholeUnits(row.monthlyValue);
+    const invested = wholeUnits(row.invested);
+    const totalValue = initialValue + monthlyValue;
+    return {
+      year: row.year, initialValue, monthlyValue, totalValue, invested,
+      profit: totalValue - invested,
+    };
+  });
+}
+
+/**
+ * Withdrawal rows rounded for display so that the shown figures add up:
+ * end = start − annual withdrawal, and change = start − previous start.
+ * The monthly withdrawal is annual / 12, rounded on its own.
+ *
+ * @param {ReturnType<typeof simulateWithdrawals>['rows']} rows
+ * @returns {ReturnType<typeof simulateWithdrawals>['rows']}
+ */
+export function roundWithdrawalRows(rows) {
+  let previousStart;
+  return rows.map((row) => {
+    const startCapital = wholeUnits(row.startCapital);
+    const annualWithdrawal = wholeUnits(row.annualWithdrawal);
+    const rounded = {
+      year: row.year,
+      startCapital,
+      annualWithdrawal,
+      monthlyWithdrawal: wholeUnits(row.monthlyWithdrawal),
+      endCapital: startCapital - annualWithdrawal,
+      change: previousStart === undefined ? 0 : startCapital - previousStart,
+    };
+    previousStart = startCapital;
+    return rounded;
+  });
+}
+
+/**
  * Withdrawal (spending) phase that follows the accumulation phase.
  *
  * Convention:

@@ -191,5 +191,9 @@ input:disabled { color: var(--muted); }
 tr.negative th, tr.negative td { color: var(--error); font-weight: 600; }
 
 footer { margin-top: 2rem; font-size: .85rem; color: var(--muted); }
+footer .source { text-align: center; margin-top: 1.5rem; }
+footer a { color: var(--accent); }
 
 .optional { font-weight: 400; color: var(--muted); }
+.hint { grid-column: 1 / -1; margin: 0; font-size: .8rem; color: var(--muted); }
+.hint[hidden] { display: none; }

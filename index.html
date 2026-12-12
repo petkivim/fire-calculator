@@ -105,7 +105,7 @@
           <div class="field" id="wamount-field">
             <label for="wamount">Withdrawal per <span data-period>year</span></label>
             <div class="input-unit">
-              <input id="wamount" name="wamount" type="number" inputmode="decimal" min="0" step="any" value="12000">
+              <input id="wamount" name="wamount" type="number" inputmode="decimal" min="0" step="any" value="12000" aria-describedby="wamount-hint">
               <span class="unit" data-currency-symbol>€</span>
             </div>
           </div>
@@ -128,6 +128,10 @@
               <span class="unit">% / year</span>
             </div>
           </div>
+
+          <p class="hint" id="wamount-hint">
+            The fixed amount is in money at the time withdrawals start, not in today's money.
+          </p>
         </div>
       </fieldset>
     </form>
@@ -192,7 +196,7 @@
         year grows by exactly that rate. Interest is credited monthly at the equivalent monthly
         rate, and monthly investments
         are made at the beginning of each month, so January's investment earns interest for 12
-        months, February's for 11, and so on. Values are shown at the end of each year.
+        months, February's for 11, and so on. Values are shown at the end of each year, rounded to whole units.
         Year 1 is the starting year; leave the starting year empty to number the years only.
         After the evaluation period no new capital is added and the capital keeps earning the
         same rate. Withdrawals are annualised and taken at the start of each year, even when
@@ -200,8 +204,14 @@
         share of the capital when withdrawals start; that amount is then kept, or raised yearly
         by inflation if chosen. In the withdrawal table, the capital at the end of the year is
         shown before that year's interest, which is added to the next year's starting capital.
+        A fixed withdrawal amount is in money at the time withdrawals start: it is not raised
+        for inflation during the evaluation period. "Capital lasts" counts the years whose
+        withdrawal is paid in full; the money runs out during the next year.
         No taxes or fees are taken into account, and inflation only affects
         the withdrawal amounts. This is an illustration, not financial advice.
+      </p>
+      <p class="source">
+        <a href="https://github.com/petkivim/fire-calculator">Source code on GitHub</a>
       </p>
     </footer>
   </main>
