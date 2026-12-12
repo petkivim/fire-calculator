@@ -16,6 +16,14 @@ dependencies and no build step, so GitHub Pages can serve it as is.
   - the total value
   - the invested capital
   - the earned profit (total value − invested capital)
+- Optional withdrawal simulation (on by default) for spending the savings after the
+  evaluation period:
+  - withdraw a fixed amount, defined per month or per year, or an annual withdrawal rate
+  - optionally raise the withdrawal every year by inflation (2 % by default, configurable)
+  - year-by-year table with the capital at the start of the year, the annual and monthly
+    withdrawal, the capital at the end of the year (before interest), and the change from
+    the previous year.
+    It runs until the first year that ends with negative capital (at most 100 years).
 - Results update as you type. The inputs are saved in the browser and in the URL, so you can
   bookmark or share a calculation.
 
@@ -27,9 +35,22 @@ dependencies and no build step, so GitHub Pages can serve it as is.
 - Monthly investments are made at the beginning of each month. Each one earns interest
   for the month it is made in, so by the end of the year January's investment has earned
   12 months of interest, February's 11, and December's 1.
-- Taxes, fees and inflation are not taken into account.
+- In the withdrawal phase no new capital is added, and the capital keeps earning the same
+  rate. Withdrawals are annualised and taken in one go at the start of each year, even when
+  a fixed amount is defined per month (the monthly amount is multiplied by 12). A
+  withdrawal rate is always an annual rate.
+- A withdrawal rate is a share of the capital when withdrawals start (the "4 % rule"). It
+  fixes the first year's withdrawal, which then stays the same, or rises every year by
+  inflation if you choose that option. It is not recomputed from the remaining capital.
+- In the withdrawal table, the capital at the end of the year is the capital at the start
+  of the year minus the withdrawal, before that year's interest. The interest is added to
+  the next year's starting capital. The change compares the capital at the start of the year
+  with the previous year's. The first withdrawal year starts with the saving phase's final
+  total, so its change is 0.
+- Taxes and fees are not taken into account. Inflation only affects the withdrawal amounts.
 
-The calculation lives in [`calc.js`](calc.js) as a pure function, `calculate()`.
+The calculation lives in [`calc.js`](calc.js) as two pure functions, `calculate()` for the
+saving phase and `simulateWithdrawals()` for the withdrawal phase.
 
 ## Run locally with Docker
 

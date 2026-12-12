@@ -145,6 +145,46 @@ thead th { font-size: .8rem; color: var(--muted); font-weight: 600; white-space:
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
 
-#results[hidden] { display: none; }
+#results[hidden], #withdrawals[hidden], .field[hidden], .withdraw-fields[hidden] { display: none; }
+
+.withdrawals {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 1rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+
+.withdrawals legend { padding: 0; }
+
+.withdraw-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: end;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+label.check {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.field label.check { margin-bottom: .35rem; }
+
+label.check input {
+  width: auto;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+input:disabled { color: var(--muted); }
+
+tr.negative th, tr.negative td { color: var(--error); font-weight: 600; }
 
 footer { margin-top: 2rem; font-size: .85rem; color: var(--muted); }
