@@ -3,14 +3,102 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FIRE Calculator</title>
-  <meta name="description" content="Compound-interest calculator for financial independence, retire early (FIRE) planning.">
+  <title>FIRE Calculator – Compound Interest &amp; 4% Rule Calculator</title>
+  <meta name="description" content="Free FIRE calculator: see how your savings grow with compound interest, then test a withdrawal rate like the 4% rule to see how long your money lasts.">
+  <link rel="canonical" href="https://petkivim.github.io/fire-calculator/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12161c" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FIRE Calculator">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://petkivim.github.io/fire-calculator/">
+  <meta property="og:title" content="FIRE Calculator – Compound Interest &amp; 4% Rule Calculator">
+  <meta property="og:description" content="See how your savings grow with compound interest year by year, then test a withdrawal rate like the 4% rule to see how long your money lasts. Free, private, runs in your browser.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="FIRE Calculator – Compound Interest &amp; 4% Rule Calculator">
+  <meta name="twitter:description" content="See how your savings grow with compound interest, then test a withdrawal rate like the 4% rule to see how long your money lasts.">
+
   <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://petkivim.github.io/fire-calculator/#app",
+        "name": "FIRE Calculator",
+        "url": "https://petkivim.github.io/fire-calculator/",
+        "description": "Free FIRE calculator: see how your savings grow with compound interest, then test a withdrawal rate like the 4% rule to see how long your money lasts.",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript and a modern web browser.",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        },
+        "featureList": [
+          "Compound interest projection with an initial and a monthly investment",
+          "Year-by-year table of invested capital, profit and total value",
+          "Withdrawal simulation with a fixed amount or a withdrawal rate such as the 4% rule",
+          "Optional yearly inflation adjustment of withdrawals",
+          "Multiple currencies: EUR, USD, GBP, SEK, NOK, DKK, CHF, JPY, CAD, AUD",
+          "Runs entirely in the browser; no data is transmitted"
+        ],
+        "isBasedOn": "https://github.com/petkivim/fire-calculator"
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://petkivim.github.io/fire-calculator/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is the data I enter stored or sent anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No data is sent anywhere. All calculations run in your browser. Your inputs are saved only in your own browser and in the page address, so you can bookmark or share a calculation."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does the calculator include inflation, taxes or fees?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Taxes and fees are not included. Inflation is optional and only affects the withdrawals: if you choose it, the withdrawal rises every year by the inflation rate you enter. The amounts in the savings table are nominal, not in today's money."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What annual return should I enter?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "That is your own assumption. The calculator uses the same return every year, while real investment returns vary and past returns do not guarantee future ones. Try a few different rates to see how sensitive your plan is to the return."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is the 4% rule safe for early retirement?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The original research looked at retirements of about 30 years. An early retirement can last 40 to 50 years or more, so many people plan with a lower rate, such as 3 to 3.5%, to leave a margin. The calculator lets you test any rate, but it cannot tell you which one is right for you."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <main>
     <header>
-      <h1>FIRE Calculator</h1>
+      <h1>FIRE Calculator <img class="title-icon" src="favicon.svg" alt="" width="32" height="32"></h1>
       <div class="intro">
         <p class="lead">
           Plan your path to financial independence. Enter an initial investment, a monthly investment, an expected annual return and a savings period, and see how your investments grow year by year through compound returns. Then simulate living off your savings: choose a fixed withdrawal amount or a withdrawal rate, such as the 4% rule, with optional inflation adjustments, and see how long your capital lasts.
@@ -194,6 +282,72 @@
         </table>
       </div>
     </section>
+
+    <div class="guide">
+      <section aria-labelledby="how-it-works">
+        <h2 id="how-it-works">How the FIRE calculator works</h2>
+        <p>
+          The calculator has two phases. In the <strong>saving phase</strong>, you invest an initial
+          amount and a fixed sum every month for the evaluation period, and the investments grow
+          at the annual return you enter. The year-by-year table shows how much of the total
+          value is your own invested capital and how much is profit.
+        </p>
+        <p>
+          In the optional <strong>withdrawal phase</strong>, you stop investing and start living
+          off your savings. You choose either a fixed withdrawal amount or a withdrawal rate, and
+          optionally raise the withdrawal every year by inflation. The remaining capital keeps
+          earning the same return, and the calculator shows how many years the money lasts.
+        </p>
+      </section>
+
+      <section aria-labelledby="compound-interest">
+        <h2 id="compound-interest">How compound interest works</h2>
+        <p>
+          With compound interest, the returns you earn start earning returns of their own, so
+          growth speeds up over time. For example, 10,000 invested at 7% a year grows to about
+          19,700 in 10 years, 38,700 in 20 years and 76,100 in 30 years: the last ten years add
+          more than the first twenty. With the default inputs (10,000 to start, 500 a month,
+          7% a year for 20 years), 130,000 of invested capital grows to about 293,900.
+        </p>
+        <p>
+          This is why time in the market matters so much for financial independence: starting
+          earlier or investing a little more each month can make a large difference by the end.
+        </p>
+      </section>
+
+      <section aria-labelledby="four-percent-rule">
+        <h2 id="four-percent-rule">What is the 4% rule?</h2>
+        <p>
+          The 4% rule is a rule of thumb for a safe withdrawal rate. In the first year of
+          retirement you withdraw 4% of your capital, and in later years you withdraw the same
+          amount, raised by inflation. Studies of historical US stock and bond returns in the
+          1990s found that this would have lasted at least 30 years in most past periods.
+        </p>
+        <p>
+          Turned around, the rule gives a common FIRE target: to withdraw a given amount each
+          year at 4%, you need about 25 times that amount invested. For example, spending
+          30,000 a year would need about 750,000. To test it here, choose
+          <em>Withdrawal rate</em>, enter 4 and tick <em>Raise yearly by inflation</em>.
+        </p>
+        <p>
+          Keep in mind that the calculator uses the same return every year. Real markets go up
+          and down, and a fall early in retirement can shorten how long the money lasts even
+          when the average return is the same.
+        </p>
+      </section>
+
+      <section aria-labelledby="faq">
+        <h2 id="faq">Frequently asked questions (FAQ)</h2>
+        <h3>Is the data I enter stored or sent anywhere?</h3>
+        <p>No data is sent anywhere. All calculations run in your browser. Your inputs are saved only in your own browser and in the page address, so you can bookmark or share a calculation.</p>
+        <h3>Does the calculator include inflation, taxes or fees?</h3>
+        <p>Taxes and fees are not included. Inflation is optional and only affects the withdrawals: if you choose it, the withdrawal rises every year by the inflation rate you enter. The amounts in the savings table are nominal, not in today's money.</p>
+        <h3>What annual return should I enter?</h3>
+        <p>That is your own assumption. The calculator uses the same return every year, while real investment returns vary and past returns do not guarantee future ones. Try a few different rates to see how sensitive your plan is to the return.</p>
+        <h3>Is the 4% rule safe for early retirement?</h3>
+        <p>The original research looked at retirements of about 30 years. An early retirement can last 40 to 50 years or more, so many people plan with a lower rate, such as 3 to 3.5%, to leave a margin. The calculator lets you test any rate, but it cannot tell you which one is right for you.</p>
+      </section>
+    </div>
 
     <footer>
       <p>

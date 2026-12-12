@@ -38,7 +38,8 @@ main {
   padding: 2rem 1rem 3rem;
 }
 
-h1 { margin: 0 0 .25rem; font-size: 1.9rem; }
+h1 { margin: 0 0 .25rem; font-size: 1.9rem; display: flex; align-items: center; gap: .5rem; }
+.title-icon { width: 1em; height: 1em; flex: none; }
 h2 { font-size: 1.15rem; margin: 2rem 0 .75rem; }
 .intro { margin: 0 0 1.5rem; color: var(--muted); }
 .intro p { margin: 0 0 .5rem; }
@@ -192,6 +193,16 @@ label.check input {
 input:disabled { color: var(--muted); }
 
 tr.partial th, tr.partial td { color: var(--error); font-weight: 600; }
+
+/* Explanatory text below the calculator: readable line length, same palette. */
+.guide {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.guide section { max-width: 72ch; }
+.guide h3 { font-size: 1rem; margin: 1.25rem 0 .35rem; }
+.guide p { margin: 0 0 .75rem; }
 
 footer { margin-top: 2rem; font-size: .85rem; color: var(--muted); }
 footer .source { text-align: center; margin-top: 1.5rem; }

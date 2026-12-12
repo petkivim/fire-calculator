@@ -102,6 +102,23 @@ docker run --rm -v "$PWD":/app -w /app node:22-alpine node --test
 
 The site is published at `https://<user>.github.io/fire-calculator/`.
 
+## Search engines and sharing
+
+- `index.html` has the title, description, canonical URL, Open Graph and Twitter Card tags,
+  and JSON-LD structured data (`WebApplication` and `FAQPage`). The FAQ in the structured
+  data must match the visible FAQ on the page word for word, so update both together.
+- The canonical URL is `https://petkivim.github.io/fire-calculator/`. The calculator keeps its
+  inputs in the URL query string, and the canonical link tells search engines that all those
+  URLs are the same page. If the site moves, update the canonical URL in `index.html`,
+  `robots.txt` and `sitemap.xml`.
+- [`sitemap.xml`](sitemap.xml) lists the page. Update its `lastmod` when the content changes.
+- [`robots.txt`](robots.txt) allows all crawlers. Search engines only read `robots.txt` from
+  the root of a host, so on a project site (`<user>.github.io/fire-calculator/`) it has no
+  effect: submit the sitemap in Google Search Console instead. It takes effect with a custom
+  domain or a user site.
+- [`favicon.svg`](favicon.svg) is the icon, also used by
+  [`manifest.webmanifest`](manifest.webmanifest).
+
 ## Disclaimer
 
 This calculator is an illustration, not financial advice.
