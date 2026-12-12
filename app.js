@@ -1,4 +1,4 @@
-import { calculate, simulateWithdrawals } from './calc.js';
+import { calculate, simulateWithdrawals, yearLabel } from './calc.js';
 
 const STORAGE_KEY = 'fire-calculator:inputs';
 const MAX_YEARS = 100;
@@ -11,6 +11,7 @@ const fields = {
   monthly: document.getElementById('monthly'),
   rate: document.getElementById('rate'),
   years: document.getElementById('years'),
+  startyear: document.getElementById('startyear'),
   withdraw: document.getElementById('withdraw'),
   wmode: document.getElementById('wmode'),
   wfreq: document.getElementById('wfreq'),
@@ -40,6 +41,11 @@ function restoreInputs() {
   const params = new URLSearchParams(location.search);
   for (const [name, el] of Object.entries(fields)) {
     const value = params.get(name) ?? saved[name];
+    if (name === 'startyear') {
+      // Default to the current year; an explicit empty value means plain year numbers.
+      el.value = value ?? String(new Date().getFullYear());
+      continue;
+    }
     if (value == null || value === '') continue;
     if (isCheckbox(el)) {
       el.checked = value === '1';
@@ -92,6 +98,7 @@ function validate() {
     monthly: readNumber(fields.monthly),
     rate: readNumber(fields.rate),
     years: readNumber(fields.years),
+    startyear: readNumber(fields.startyear),
     wamount: readNumber(fields.wamount),
     wrate: readNumber(fields.wrate),
     inflation: readNumber(fields.inflation),
@@ -111,6 +118,10 @@ function validate() {
     'Annual interest rate must be between 0 and 100 %.');
   check('years', Number.isInteger(values.years) && values.years >= 1 && values.years <= MAX_YEARS,
     `Evaluation period must be a whole number of years between 1 and ${MAX_YEARS}.`);
+  check('startyear',
+    fields.startyear.value.trim() === ''
+      || (Number.isInteger(values.startyear) && values.startyear >= 1900 && values.startyear <= 2200),
+    'Starting year must be a whole year between 1900 and 2200, or left empty.');
 
   const withdraw = fields.withdraw.checked;
   const byRate = fields.wmode.value === 'rate';
@@ -203,8 +214,9 @@ function render() {
   document.getElementById('sum-invested').textContent = fmt.format(last.invested);
   document.getElementById('sum-profit').textContent = fmt.format(last.profit);
 
+  const label = (n) => yearLabel(n, values.startyear);
   renderRows(tableBody, rows, (row) => [
-    String(row.year),
+    label(row.year),
     fmt.format(row.initialValue),
     fmt.format(row.monthlyValue),
     fmt.format(row.invested),
@@ -229,16 +241,16 @@ function render() {
     maxYears: MAX_WITHDRAWAL_YEARS,
   });
 
-  document.getElementById('w-first-year').textContent = String(firstYear);
+  document.getElementById('w-first-year').textContent = label(firstYear);
   document.getElementById('w-start').textContent = fmt.format(last.totalValue);
   document.getElementById('w-first').textContent = fmt.format(wRows[0].annualWithdrawal);
   const lastW = wRows[wRows.length - 1];
   document.getElementById('w-lasts').textContent = depleted
-    ? `${wRows.length - 1} years (runs out in year ${lastW.year})`
+    ? `${wRows.length - 1} years (runs out in year ${label(lastW.year)})`
     : `over ${MAX_WITHDRAWAL_YEARS} years`;
 
   renderRows(wTableBody, wRows, (row) => [
-    String(row.year),
+    label(row.year),
     fmt.format(row.startCapital),
     fmt.format(row.change),
     fmt.format(row.annualWithdrawal),

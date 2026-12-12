@@ -8,6 +8,8 @@ dependencies and no build step, so GitHub Pages can serve it as is.
 
 - Inputs: initial investment, monthly investment, expected annual interest rate (%) and
   evaluation period (years).
+- Optional starting year (the current year by default). With it, the tables show each year
+  as its number and calendar year, such as `1 (2027)`. Clear it to show only year numbers.
 - Currency selector (EUR, USD, GBP, SEK, NOK, DKK, CHF, JPY, CAD, AUD). The currency only
   affects formatting. No exchange-rate conversion is done.
 - Year-by-year table with, at the end of each year:

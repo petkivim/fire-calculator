@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculate, simulateWithdrawals } from '../calc.js';
+import { calculate, simulateWithdrawals, yearLabel } from '../calc.js';
 
 const close = (actual, expected, eps = 1e-6) =>
   assert.ok(Math.abs(actual - expected) < eps, `${actual} != ${expected}`);
@@ -138,4 +138,14 @@ test('withdrawals: capital that never runs out stops at maxYears', () => {
   assert.equal(depleted, false);
   assert.equal(rows.length, 100);
   assert.ok(rows.every((r) => r.endCapital > 0));
+});
+
+test('yearLabel: shows the calendar year when a starting year is given', () => {
+  assert.equal(yearLabel(1, 2027), '1 (2027)');
+  assert.equal(yearLabel(21, 2027), '21 (2047)');
+});
+
+test('yearLabel: plain number without a starting year', () => {
+  assert.equal(yearLabel(1), '1');
+  assert.equal(yearLabel(5, NaN), '5');
 });

@@ -191,3 +191,5 @@ input:disabled { color: var(--muted); }
 tr.negative th, tr.negative td { color: var(--error); font-weight: 600; }
 
 footer { margin-top: 2rem; font-size: .85rem; color: var(--muted); }
+
+.optional { font-weight: 400; color: var(--muted); }

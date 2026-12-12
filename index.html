@@ -70,6 +70,13 @@
         </div>
       </div>
 
+      <div class="field">
+        <label for="startyear">Starting year <span class="optional">(optional)</span></label>
+        <div class="input-unit">
+          <input id="startyear" name="startyear" type="number" inputmode="numeric" min="1900" max="2200" step="1">
+        </div>
+      </div>
+
       <fieldset class="withdrawals">
         <legend>
           <label class="check" for="withdraw">
@@ -186,6 +193,7 @@
         rate, and monthly investments
         are made at the beginning of each month, so January's investment earns interest for 12
         months, February's for 11, and so on. Values are shown at the end of each year.
+        Year 1 is the starting year; leave the starting year empty to number the years only.
         After the evaluation period no new capital is added and the capital keeps earning the
         same rate. Withdrawals are annualised and taken at the start of each year, even when
         a fixed amount is defined per month. A withdrawal rate is always per year and is a
