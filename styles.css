@@ -50,12 +50,24 @@ form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   align-items: start;
-  gap: 1rem;
+  gap: 0 1rem; /* rows are spaced by .field margins, see below */
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 1.25rem;
 }
+
+/* Each field spans three shared rows (label / input / hint), so inputs line up
+   across a row even when one label wraps onto two lines. The grids have no row
+   gap; a bottom margin spaces the rows instead, so an empty hint row takes no space. */
+form > .field, .withdraw-fields > .field {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  margin-bottom: 1rem;
+}
+.withdraw-fields > .hint { margin-bottom: 1rem; }
+.field > label { align-self: end; }
 
 .field label {
   display: block;
@@ -169,8 +181,8 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); 
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   align-items: start;
-  gap: 1rem;
-  margin-top: 1rem;
+  gap: 0 1rem; /* rows are spaced by .field margins, see .field */
+  margin: 1rem 0 -1rem;
 }
 
 label.check {
