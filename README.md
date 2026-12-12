@@ -13,16 +13,16 @@ dependencies and no build step, so GitHub Pages can serve it as is.
 - Year-by-year table with, at the end of each year:
   - the initial investment plus its earned interest
   - the value of the monthly investments plus their earned interest
-  - the total value
   - the invested capital
   - the earned profit (total value − invested capital)
+  - the total value
 - Optional withdrawal simulation (on by default) for spending the savings after the
   evaluation period:
   - withdraw a fixed amount, defined per month or per year, or an annual withdrawal rate
   - optionally raise the withdrawal every year by inflation (2 % by default, configurable)
-  - year-by-year table with the capital at the start of the year, the annual and monthly
-    withdrawal, the capital at the end of the year (before interest), and the change from
-    the previous year.
+  - year-by-year table with the capital at the start of the year, the change from the
+    previous year, the annual and monthly withdrawal, and the capital at the end of the year
+    (before interest).
     It runs until the first year that ends with negative capital (at most 100 years).
 - Results update as you type. The inputs are saved in the browser and in the URL, so you can
   bookmark or share a calculation.
