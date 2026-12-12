@@ -46,6 +46,18 @@ export function calculate({ initial, monthly, annualRate, years }) {
 }
 
 /**
+ * Label for year number n. With a starting year, year 1 is that calendar year,
+ * so year n is shown as "n (startYear + n − 1)"; without one, just "n".
+ *
+ * @param {number} n          Running year number (1-based).
+ * @param {number} [startYear] Calendar year of year 1; ignored unless an integer.
+ * @returns {string}
+ */
+export function yearLabel(n, startYear) {
+  return Number.isInteger(startYear) ? `${n} (${startYear + n - 1})` : String(n);
+}
+
+/**
  * Withdrawal (spending) phase that follows the accumulation phase.
  *
  * Convention:
