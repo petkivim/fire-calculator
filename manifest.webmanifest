@@ -1,0 +1,19 @@
+{
+  "name": "FIRE Calculator – Compound Interest & 4% Rule",
+  "short_name": "FIRE Calc",
+  "description": "See how your savings grow with compound interest, then test a withdrawal rate like the 4% rule to see how long your money lasts.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#1f7a5a",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
